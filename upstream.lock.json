@@ -1,20 +1,20 @@
 {
-  "renpy_version": "8.6.1",
-  "renpy_build": "8.6.1.26111705",
+  "renpy_version": "8.6.2",
+  "renpy_build": "8.6.2.26112614",
   "downloads": {
     "rapt": {
-      "url": "https://www.renpy.org/dl/8.6.1/renpy-8.6.1-rapt.zip",
-      "sha256": "8f92b3e2dbe65d624a9b0fcf1bb5d5ab7e2ee7bca621a4e4f4d8f3e664e39142"
+      "url": "https://www.renpy.org/dl/8.6.2/renpy-8.6.2-rapt.zip",
+      "sha256": "dfd304ef619bae81db348c2a183fa14c97ac66a7407f23f3f727ac5c526e88e2"
     },
     "sdk": {
-      "url": "https://www.renpy.org/dl/8.6.1/renpy-8.6.1-sdk.tar.bz2",
-      "sha256": "4d76d88f690ff7d600218dad3941dfddb88e2104e107367a0600a17364335509"
+      "url": "https://www.renpy.org/dl/8.6.2/renpy-8.6.2-sdk.tar.bz2",
+      "sha256": "7a687929dc1db3672c92f2f2d950629ea0651dd72677d2e2fd1b59bfdbec7406"
     }
   },
-  "checksums_source": "https://www.renpy.org/dl/8.6.1/checksums.txt",
+  "checksums_source": "https://www.renpy.org/dl/8.6.2/checksums.txt",
   "corresponding_source": {
-    "renpy": "https://github.com/renpy/renpy/tree/8.6.1.26111705",
-    "renpy_build": "https://github.com/renpy/renpy-build/tree/renpy-8.6.1.26111705"
+    "renpy": "https://github.com/renpy/renpy/tree/8.6.2.26112614",
+    "renpy_build": "https://github.com/renpy/renpy-build/tree/renpy-8.6.2.26112614"
   },
   "abis": ["arm64-v8a"]
 }

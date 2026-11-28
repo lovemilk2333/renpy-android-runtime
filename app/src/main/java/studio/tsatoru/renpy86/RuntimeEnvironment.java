@@ -67,8 +67,10 @@ public final class RuntimeEnvironment {
     public static Map<String, String> sdlHints() {
         Map<String, String> hints = new LinkedHashMap<>();
         // Ren'Py maps the back key to rollback (K_AC_BACK in 00keymap.rpy), but SDL
-        // finishes the activity on back unless this hint is set. Android 13 and later
-        // use GameActivity's back callback instead.
+        // finishes the activity on back unless this hint is set. Where the system
+        // uses the back dispatcher instead (Android 16 for apps targeting it), RAPT's
+        // PythonSDLActivity registers a callback that sends the key (Ren'Py 8.6.2,
+        // renpy/renpy#7533).
         //
         // SDL_ANDROID_BLOCK_ON_PAUSE=0 is not needed here: librenpython's SDL_main sets
         // it before SDL starts.

@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.system.ErrnoException;
@@ -17,8 +16,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
 import org.renpy.android.PythonSDLActivity;
 
@@ -41,8 +38,6 @@ public class GameActivity extends PythonSDLActivity {
     private static final String TAG = "RenPyRuntime";
 
     private LaunchRequest request;
-    /** An OnBackInvokedCallback; typed Object so the class loads on API < 33. */
-    private Object backCallback;
 
     /** The activity Ren'Py runs in; this process runs one game, once. */
     private static volatile GameActivity current;
@@ -115,26 +110,6 @@ public class GameActivity extends PythonSDLActivity {
             loadingOverlay = new LoadingOverlay(this, request.title);
             mLayout.addView(loadingOverlay, new RelativeLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Android 16 always uses the back dispatcher for apps targeting it: no back
-            // key event reaches SDL, and the default callback finishes the activity under
-            // the running game. Hand back to Ren'Py as the key it expects (K_AC_BACK,
-            // rollback). Older versions deliver the key event, and SDL keeps it because
-            // of SDL_ANDROID_TRAP_BACK_BUTTON (see RuntimeEnvironment).
-            //
-            // Ren'Py fixed this in RAPT (renpy/renpy#7533, renpy-build 5d80c67), but the
-            // 8.6.1 RAPT archive was built before that commit and lacks it. Once RAPT
-            // registers its own callback, this one, registered later, takes the presses
-            // and RAPT's goes unused, so both can stay.
-            OnBackInvokedCallback callback = () -> {
-                onNativeKeyDown(KeyEvent.KEYCODE_BACK);
-                onNativeKeyUp(KeyEvent.KEYCODE_BACK);
-            };
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
-            backCallback = callback;
         }
     }
 
@@ -313,10 +288,6 @@ public class GameActivity extends PythonSDLActivity {
 
     @Override
     protected void onDestroy() {
-        if (backCallback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
-                    (OnBackInvokedCallback) backCallback);
-        }
         super.onDestroy();
         if (current == this) {
             current = null;
