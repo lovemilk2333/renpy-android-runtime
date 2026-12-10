@@ -35,13 +35,15 @@ jobs:
           set -euo pipefail
           git check-ref-format "refs/tags/${TAG_NAME}"
           if git ls-remote --exit-code --tags origin "refs/tags/${TAG_NAME}" >/dev/null; then
-            echo "Tag already exists: ${TAG_NAME}" >&2
-            exit 1
+            echo "Tag ${TAG_NAME} already exists; building that tag."
+            git fetch --no-tags origin "refs/tags/${TAG_NAME}:refs/tags/${TAG_NAME}"
+            git checkout --detach "refs/tags/${TAG_NAME}"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+            git push origin "refs/tags/${TAG_NAME}"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
-          git push origin "refs/tags/${TAG_NAME}"
 
       - name: Set up Java
         uses: actions/setup-java@v4
