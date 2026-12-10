@@ -17,7 +17,7 @@ Ren'Py 官方的 Android 支持（RAPT）会把一个游戏打包成一个 APK�
 
 ### 1. 安装并授权
 
-从 [Releases](https://github.com/t-satoru-Studio/renpy-android-runtime/releases) 下载最新的 `renpy-android-runtime-*.apk` 并安装。安装后在桌面找到「Ren'Py 8.6 运行时」图标，**打开一次**，会看到下面的信息对话框。
+从 [Releases](https://github.com/t-satoru-Studio/renpy-android-runtime/releases) 下载 APK 并安装。`renpy-android-runtime-tyranor-*.apk` 使用 Tyranor Next 兼容包名，`renpy-android-runtime-github-*.apk` 使用带 GitHub 前缀的包名；二者可并装。安装后在桌面找到「Ren'Py 8.6 运行时」图标，**打开一次**，会看到下面的信息对话框。
 
 「所有文件访问权限」显示「未授予」时，点「去授权」：运行时要从共享存储读取游戏，这个权限必须给（Android 6–10 上是普通的存储权限，会弹出系统的权限请求）。
 

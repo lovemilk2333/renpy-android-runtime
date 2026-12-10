@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| 包名 | `com.tyranor.runtime.github.lovemilk2333.renpy86`（debug 构建：`com.tyranor.runtime.github.lovemilk2333.renpy86.debug`） |
+| 包名 | Tyranor Next 兼容包：`com.tyranor.runtime.renpy86`；GitHub 包：`com.tyranor.runtime.github.lovemilk2333.renpy86`（debug 构建分别追加 `.debug`） |
 | Action | `com.tyranor.runtime.action.LAUNCH`，category 为 `DEFAULT` |
 | Activity | `io.github.lovemilk2333.renpy86.LaunchActivity`（exported） |
 | 模块描述 | 该 Activity 上的 `<meta-data android:name="com.tyranor.runtime.MANIFEST" android:resource="@raw/tyranor_runtime">` |
@@ -67,7 +67,7 @@ Ren'Py 相关的设置项，默认值不改变任何行为：使用默认值时�
 
 ```sh
 adb shell am start -a com.tyranor.runtime.action.LAUNCH \
-  -n com.tyranor.runtime.github.lovemilk2333.renpy86/io.github.lovemilk2333.renpy86.LaunchActivity \
+  -n com.tyranor.runtime.renpy86/io.github.lovemilk2333.renpy86.LaunchActivity \
   --es com.tyranor.runtime.extra.FOLDER_PATH /sdcard/Games/MyGame \
   --es com.tyranor.runtime.extra.SETTINGS '{"version":1,"values":{"less_memory":true}}'
 ```

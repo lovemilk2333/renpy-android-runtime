@@ -1,11 +1,15 @@
 # 更新日志
 
+## 8.6.2-r3
+
+- 提供 Tyranor Next 兼容包 `com.tyranor.runtime.renpy86` 和当前 GitHub 包名 `com.tyranor.runtime.github.lovemilk2333.renpy86` 两种安装包。
+
 ## 8.6.2-r2
 
 - 将 Java 包名统一为 `io.github.lovemilk2333.renpy86`，应用 ID 保持不变。
 - 移除 `LaunchRequest.saveDir` 字段；存档目录仍由 Tyranor 模块描述声明。
 - 修复 `./gradlew build release`：添加根级 `release` 任务，并让聚合构建只 lint app 模块。
-- 增加 GitHub Actions release 流程，使用 `KEYSTORE_BASE64`、`STORE_PASSWORD` 两个仓库 Secrets 签名，并在发布说明中记录 APK 与证书 SHA-256。
+- 增加 GitHub Actions release 流程，使用 `KEYSTORE_BASE64`、`STORE_PASSWORD` 两个仓库 Secrets 签名并同时发布两个包；启用 Gradle 构建缓存。
 
 ## 8.6.2-r1
 

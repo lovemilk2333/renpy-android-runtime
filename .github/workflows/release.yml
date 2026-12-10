@@ -50,6 +50,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -60,6 +61,12 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
+
+      - name: Cache Ren'Py SDK downloads and extracted sources
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/renpy-android-runtime
+          key: renpy-8.6.2-${{ runner.os }}-${{ hashFiles('upstream.lock.json') }}
 
       - name: Restore signing key
         env:
@@ -130,35 +137,37 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: ./gradlew --no-daemon build release
 
-      - name: Verify APK and calculate checksums
+      - name: Verify both APKs and calculate checksums
         id: verify
         env:
           TAG_NAME: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          apk=app/build/outputs/apk/release/app-release.apk
-          test -s "$apk"
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           test -n "$sdk_root"
           apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$apksigner"
-          verify_output=build/signing/apksigner-verification.txt
-          set +e
-          "$apksigner" verify --verbose --print-certs "$apk" > "$verify_output" 2>&1
-          verify_status=$?
-          set -e
-          cat "$verify_output"
-          # Some Build Tools return 1 for v1 warnings about META-INF entries
-          # which are not listed in the legacy JAR manifest. Require the APK
-          # verification verdict and every configured signing scheme instead.
-          grep -qx 'Verifies' "$verify_output"
-          grep -Fqx 'Verified using v1 scheme (JAR signing): true' "$verify_output"
-          grep -Fqx 'Verified using v2 scheme (APK Signature Scheme v2): true' "$verify_output"
-          grep -Fqx 'Verified using v3 scheme (APK Signature Scheme v3): true' "$verify_output"
-          apk_sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
-          cert_sha=$(sed -n 's/.*certificate SHA-256 digest: //p' "$verify_output" | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
-          test "${#cert_sha}" -eq 64
-          cp "$apk" "renpy-android-runtime-${TAG_NAME}.apk"
+          declare -A apk_shas cert_shas
+          for flavor in tyranor github; do
+            apk="app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk"
+            test -s "$apk"
+            verify_output="build/signing/${flavor}-apksigner-verification.txt"
+            set +e
+            "$apksigner" verify --verbose --print-certs "$apk" > "$verify_output" 2>&1
+            set -e
+            cat "$verify_output"
+            # Some Build Tools return 1 for v1 warnings about META-INF entries
+            # not listed in the legacy JAR manifest. Require a passing verdict
+            # and the configured v1/v2/v3 signing schemes.
+            grep -qx 'Verifies' "$verify_output"
+            grep -Fqx 'Verified using v1 scheme (JAR signing): true' "$verify_output"
+            grep -Fqx 'Verified using v2 scheme (APK Signature Scheme v2): true' "$verify_output"
+            grep -Fqx 'Verified using v3 scheme (APK Signature Scheme v3): true' "$verify_output"
+            apk_shas[$flavor]=$(sha256sum "$apk" | cut -d ' ' -f 1)
+            cert_shas[$flavor]=$(sed -n 's/.*certificate SHA-256 digest: //p' "$verify_output" | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+            test "${#cert_shas[$flavor]}" -eq 64
+            cp "$apk" "renpy-android-runtime-${flavor}-${TAG_NAME}.apk"
+          done
           changelog_version="${TAG_NAME#v}"
           awk -v tag="$changelog_version" '$0 == "## " tag { found=1; exit } END { exit !found }' CHANGELOG.md
           {
@@ -166,11 +175,13 @@ jobs:
             awk -v tag="$changelog_version" 'BEGIN { found=0 } $0 == "## " tag { found=1; next } /^## / && found { exit } found { print }' CHANGELOG.md
             echo
             echo '## 校验'
-            echo "SHA-256：${apk_sha}"
-            echo "签名证书 SHA-256：${cert_sha}"
+            for flavor in tyranor github; do
+              echo "APK（${flavor}）：renpy-android-runtime-${flavor}-${TAG_NAME}.apk"
+              echo "SHA-256：${apk_shas[$flavor]}"
+              echo "签名证书 SHA-256：${cert_shas[$flavor]}"
+              echo
+            done
           } > build/signing/release-notes.md
-          echo "apk_sha256=$apk_sha" >> "$GITHUB_OUTPUT"
-          echo "certificate_sha256=$cert_sha" >> "$GITHUB_OUTPUT"
           echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
@@ -179,11 +190,11 @@ jobs:
           TAG_NAME: ${{ steps.verify.outputs.tag_name }}
         run: |
           set -euo pipefail
-          apk="renpy-android-runtime-${TAG_NAME}.apk"
+          apks=("renpy-android-runtime-tyranor-${TAG_NAME}.apk" "renpy-android-runtime-github-${TAG_NAME}.apk")
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" "$apk" --clobber
+            gh release upload "$TAG_NAME" "${apks[@]}" --clobber
             gh release edit "$TAG_NAME" --title "$TAG_NAME" --notes-file build/signing/release-notes.md
           else
-            gh release create "$TAG_NAME" "$apk" --title "$TAG_NAME" \
+            gh release create "$TAG_NAME" "${apks[@]}" --title "$TAG_NAME" \
               --notes-file build/signing/release-notes.md
           fi
