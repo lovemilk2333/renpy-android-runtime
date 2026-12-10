@@ -112,7 +112,7 @@ GitHub Actions 使用仓库 Secrets `KEYSTORE_BASE64` 和 `STORE_PASSWORD` 签�
 base64 -w0 release.keystore
 ```
 
-将输出保存为仓库 Secret `KEYSTORE_BASE64`，并将 keystore 密码保存为 `STORE_PASSWORD`。向仓库推送 `v*` 标签会构建并发布 APK；也可以在 Actions 页面手动运行工作流并填写标签。Release 说明包含 APK 和签名证书的 SHA-256。
+将输出保存为仓库 Secret `KEYSTORE_BASE64`，并将 keystore 密码保存为 `STORE_PASSWORD`。向仓库推送 `v*` 标签会构建并发布 APK；也可以在 Actions 页面手动选择分支并填写发布 tag。手动运行会在所选分支当前提交上创建并推送该 tag，然后构建、签名和发布 APK；同名 tag 已存在时会停止。Release 说明包含 APK 和签名证书的 SHA-256。
 
 ## 状态
 

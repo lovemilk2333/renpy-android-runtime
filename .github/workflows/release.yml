@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to build and publish (for example v8.6.2-r2)
+        description: Release tag to publish for the selected branch (for example v8.6.2-r2)
         required: true
         type: string
 
@@ -21,7 +21,27 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          # For manual runs, build the selected branch/commit even when the
+          # requested release tag has not been created yet. Tag pushes still
+          # check out the pushed tag through github.ref.
+          ref: ${{ github.ref }}
+
+      - name: Create and push requested tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          git check-ref-format "refs/tags/${TAG_NAME}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG_NAME}" >/dev/null; then
+            echo "Tag already exists: ${TAG_NAME}" >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+          git push origin "refs/tags/${TAG_NAME}"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -112,7 +132,6 @@ jobs:
           TAG_NAME: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          git check-ref-format "refs/tags/${TAG_NAME}"
           apk=app/build/outputs/apk/release/app-release.apk
           test -s "$apk"
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -149,5 +168,6 @@ jobs:
             gh release upload "$TAG_NAME" "$apk" --clobber
             gh release edit "$TAG_NAME" --title "$TAG_NAME" --notes-file build/signing/release-notes.md
           else
-            gh release create "$TAG_NAME" "$apk" --title "$TAG_NAME" --notes-file build/signing/release-notes.md
+            gh release create "$TAG_NAME" "$apk" --title "$TAG_NAME" \
+              --notes-file build/signing/release-notes.md
           fi
