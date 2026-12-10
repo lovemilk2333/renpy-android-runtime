@@ -142,9 +142,21 @@ jobs:
           test -n "$sdk_root"
           apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$apksigner"
-          "$apksigner" verify --verbose --print-certs "$apk" | tee build/signing/apksigner-verification.txt
+          verify_output=build/signing/apksigner-verification.txt
+          set +e
+          "$apksigner" verify --verbose --print-certs "$apk" > "$verify_output" 2>&1
+          verify_status=$?
+          set -e
+          cat "$verify_output"
+          # Some Build Tools return 1 for v1 warnings about META-INF entries
+          # which are not listed in the legacy JAR manifest. Require the APK
+          # verification verdict and every configured signing scheme instead.
+          grep -qx 'Verifies' "$verify_output"
+          grep -Fqx 'Verified using v1 scheme (JAR signing): true' "$verify_output"
+          grep -Fqx 'Verified using v2 scheme (APK Signature Scheme v2): true' "$verify_output"
+          grep -Fqx 'Verified using v3 scheme (APK Signature Scheme v3): true' "$verify_output"
           apk_sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
-          cert_sha=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' build/signing/apksigner-verification.txt | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          cert_sha=$(sed -n 's/.*certificate SHA-256 digest: //p' "$verify_output" | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
           test "${#cert_sha}" -eq 64
           cp "$apk" "renpy-android-runtime-${TAG_NAME}.apk"
           changelog_version="${TAG_NAME#v}"
