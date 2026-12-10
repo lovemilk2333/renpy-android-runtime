@@ -170,7 +170,7 @@ public final class LaunchRequest {
         this.folder = folder;
         this.title = title;
         this.id = id;
-        this.saveDir = folder + "/saves";
+        // this.saveDir = folder + "/saves";
         this.settings = settings;
     }
 

@@ -14,18 +14,18 @@ if (signingPropsPath) {
 def staging = rootProject.file("build/staging")
 
 android {
-    namespace = "studio.tsatoru.renpy86"
+    namespace = "io.github.lovemilk2333.renpy86"
     compileSdk = 36
 
     defaultConfig {
         // Tyranor discovers runtime modules by this package prefix (com.tyranor.runtime.*).
         // The Java package (namespace) stays studio.tsatoru.renpy86.
-        applicationId = "com.tyranor.runtime.renpy86"
+        applicationId = "com.tyranor.runtime.github.lovemilk2333.renpy86"
         minSdk = 23
         targetSdk = 36
         // <major><minor:2><patch:2><revision:2>: Ren'Py 8.6.2, runtime revision 1.
-        versionCode = 8060201
-        versionName = "8.6.2-r1"
+        versionCode = 8060202
+        versionName = "8.6.2-r2"
 
         ndk {
             abiFilters "arm64-v8a"

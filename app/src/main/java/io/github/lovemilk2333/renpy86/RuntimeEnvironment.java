@@ -33,7 +33,8 @@ public final class RuntimeEnvironment {
         LaunchRequest.Settings s = request.settings;
 
         env.put("RAR_BASEDIR", request.folder);
-        env.put("RAR_SAVEDIR", request.saveDir);
+        // env.put("RAR_SAVEDIR", request.saveDir);
+        env.put("RAR_SAVEDIR", "");
         if (Boolean.TRUE.equals(s.recompile)) {
             env.put("RAR_COMPILE", "1");
         }

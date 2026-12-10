@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| 包名 | `com.tyranor.runtime.renpy86`（debug 构建：`com.tyranor.runtime.renpy86.debug`） |
+| 包名 | `com.tyranor.runtime.github.lovemilk2333.renpy86`（debug 构建：`com.tyranor.runtime.github.lovemilk2333.renpy86.debug`） |
 | Action | `com.tyranor.runtime.action.LAUNCH`，category 为 `DEFAULT` |
 | Activity | `studio.tsatoru.renpy86.LaunchActivity`（exported） |
 | 模块描述 | 该 Activity 上的 `<meta-data android:name="com.tyranor.runtime.MANIFEST" android:resource="@raw/tyranor_runtime">` |
