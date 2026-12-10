@@ -1,5 +1,12 @@
 # 更新日志
 
+## 8.6.2-r2
+
+- 将 Java 包名统一为 `io.github.lovemilk2333.renpy86`，应用 ID 保持不变。
+- 移除 `LaunchRequest.saveDir` 字段；存档目录仍由 Tyranor 模块描述声明。
+- 修复 `./gradlew build release`：添加根级 `release` 任务，并让聚合构建只 lint app 模块。
+- 增加 GitHub Actions release 流程，使用 `KEYSTORE_BASE64`、`STORE_PASSWORD` 两个仓库 Secrets 签名，并在发布说明中记录 APK 与证书 SHA-256。
+
 ## 8.6.2-r1
 
 升级到 Ren'Py **8.6.2.26112614**。

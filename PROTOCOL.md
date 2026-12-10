@@ -8,9 +8,9 @@
 |---|---|
 | 包名 | `com.tyranor.runtime.github.lovemilk2333.renpy86`（debug 构建：`com.tyranor.runtime.github.lovemilk2333.renpy86.debug`） |
 | Action | `com.tyranor.runtime.action.LAUNCH`，category 为 `DEFAULT` |
-| Activity | `studio.tsatoru.renpy86.LaunchActivity`（exported） |
+| Activity | `io.github.lovemilk2333.renpy86.LaunchActivity`（exported） |
 | 模块描述 | 该 Activity 上的 `<meta-data android:name="com.tyranor.runtime.MANIFEST" android:resource="@raw/tyranor_runtime">` |
-| Ren'Py 构建 | `<meta-data android:name="studio.tsatoru.renpy86.RENPY_BUILD">`，例如 `8.6.2.26112614` |
+| Ren'Py 构建 | `<meta-data android:name="io.github.lovemilk2333.renpy86.RENPY_BUILD">`，例如 `8.6.2.26112614` |
 | versionCode | `MMmmppRR`：Ren'Py 主版本、次版本、补丁版本和运行时修订号（8.6.2 r1 = `8060201`） |
 
 8.6.0-r2 及之前的包名是 `studio.tsatoru.renpy86`，用 action `studio.tsatoru.renpy86.RUN` 和 JoiPlay 式参数启动。这个入口已经删除；新旧两个包可以同时安装。
@@ -67,7 +67,7 @@ Ren'Py 相关的设置项，默认值不改变任何行为：使用默认值时�
 
 ```sh
 adb shell am start -a com.tyranor.runtime.action.LAUNCH \
-  -n com.tyranor.runtime.renpy86/studio.tsatoru.renpy86.LaunchActivity \
+  -n com.tyranor.runtime.github.lovemilk2333.renpy86/io.github.lovemilk2333.renpy86.LaunchActivity \
   --es com.tyranor.runtime.extra.FOLDER_PATH /sdcard/Games/MyGame \
   --es com.tyranor.runtime.extra.SETTINGS '{"version":1,"values":{"less_memory":true}}'
 ```

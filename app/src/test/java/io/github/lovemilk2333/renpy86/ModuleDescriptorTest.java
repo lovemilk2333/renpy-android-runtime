@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -76,11 +76,10 @@ public class ModuleDescriptorTest {
     }
 
     @Test
-    public void declaresTheSaveDirectoryRenPyUses() throws Exception {
+    public void declaresTheSaveDirectoryForTyranor() throws Exception {
         JSONObject saves = descriptor().getJSONObject("saves");
         assertEquals(1, saves.getInt("version"));
-        String dir = saves.getString("directory");
-        assertTrue(LaunchRequest.fromExtras("/g", null, null).saveDir.endsWith("/" + dir));
+        assertEquals("saves", saves.getString("directory"));
     }
 
     private static Set<String> toSet(JSONArray array) throws Exception {

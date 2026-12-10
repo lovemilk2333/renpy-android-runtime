@@ -8,18 +8,22 @@ plugins {
 def signingPropsPath = findProperty("rar.signingProperties") ?: System.getenv("RAR_SIGNING_PROPERTIES")
 def signingProps = new Properties()
 if (signingPropsPath) {
-    file(signingPropsPath).withInputStream { signingProps.load(it) }
+    rootProject.file(signingPropsPath).withInputStream { signingProps.load(it) }
 }
+
+def signingProperties = signingPropsPath ? rootProject.file(signingPropsPath) : null
+def releaseStoreFile = signingProperties != null && signingProps["storeFile"]
+        ? rootProject.file(signingProps["storeFile"]) : null
 
 def staging = rootProject.file("build/staging")
 
 android {
+    // Keep the generated R class in the Java package used by the app sources.
     namespace = "io.github.lovemilk2333.renpy86"
     compileSdk = 36
 
     defaultConfig {
         // Tyranor discovers runtime modules by this package prefix (com.tyranor.runtime.*).
-        // The Java package (namespace) stays studio.tsatoru.renpy86.
         applicationId = "com.tyranor.runtime.github.lovemilk2333.renpy86"
         minSdk = 23
         targetSdk = 36
@@ -37,7 +41,7 @@ android {
     signingConfigs {
         if (signingPropsPath) {
             release {
-                storeFile = file(signingProps["storeFile"])
+                storeFile = releaseStoreFile
                 storePassword = signingProps["storePassword"]
                 keyAlias = signingProps["keyAlias"]
                 keyPassword = signingProps["keyPassword"]

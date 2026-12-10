@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import java.io.File;
 import java.util.LinkedHashMap;
@@ -33,7 +33,6 @@ public final class RuntimeEnvironment {
         LaunchRequest.Settings s = request.settings;
 
         env.put("RAR_BASEDIR", request.folder);
-        // env.put("RAR_SAVEDIR", request.saveDir);
         env.put("RAR_SAVEDIR", "");
         if (Boolean.TRUE.equals(s.recompile)) {
             env.put("RAR_COMPILE", "1");

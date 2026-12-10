@@ -1,0 +1,153 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish (for example v8.6.2-r2)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          test -n "$STORE_PASSWORD"
+          mkdir -p build/signing
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > build/signing/release.keystore
+          test -s build/signing/release.keystore
+          keytool -list -v -keystore build/signing/release.keystore \
+            -storepass "$STORE_PASSWORD" > build/signing/keystore-list.txt
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          listing = Path("build/signing/keystore-list.txt").read_text()
+          aliases = []
+          alias = None
+          for line in listing.splitlines():
+              match = re.match(r"^Alias name: (.+)$", line)
+              if match:
+                  alias = match.group(1)
+              elif line.strip() == "Entry type: PrivateKeyEntry":
+                  if alias is None:
+                      raise SystemExit("Could not determine private-key alias")
+                  aliases.append(alias)
+          if len(aliases) != 1:
+              raise SystemExit("The keystore must contain exactly one PrivateKeyEntry")
+
+          def escape(value):
+              out = []
+              for index, char in enumerate(value):
+                  code = ord(char)
+                  if char == "\\": out.append("\\\\")
+                  elif char == "\t": out.append("\\t")
+                  elif char == "\n": out.append("\\n")
+                  elif char == "\r": out.append("\\r")
+                  elif char == "\f": out.append("\\f")
+                  elif char in "=:#!" or (char == " " and index == 0): out.append("\\" + char)
+                  elif code < 0x20 or code > 0x7e:
+                      encoded = char.encode("utf-16-be")
+                      out.extend(f"\\u{int.from_bytes(encoded[i:i+2], 'big'):04x}" for i in range(0, len(encoded), 2))
+                  else: out.append(char)
+              return "".join(out)
+
+          props = {
+              "storeFile": "build/signing/release.keystore",
+              "storePassword": os.environ["STORE_PASSWORD"],
+              "keyAlias": aliases[0],
+              "keyPassword": os.environ["STORE_PASSWORD"],
+          }
+          Path("build/signing/signing.properties").write_text(
+              "".join(f"{key}={escape(value)}\n" for key, value in props.items())
+          )
+          Path("build/signing/keystore-list.txt").unlink()
+          PY
+
+      - name: Prepare pinned Ren'Py runtime
+        run: python3 tools/prepare.py
+
+      - name: Build and test signed release
+        env:
+          RAR_SIGNING_PROPERTIES: build/signing/signing.properties
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: ./gradlew --no-daemon build release
+
+      - name: Verify APK and calculate checksums
+        id: verify
+        env:
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git check-ref-format "refs/tags/${TAG_NAME}"
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -s "$apk"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_root"
+          apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          "$apksigner" verify --verbose --print-certs "$apk" | tee build/signing/apksigner-verification.txt
+          apk_sha=$(sha256sum "$apk" | cut -d ' ' -f 1)
+          cert_sha=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' build/signing/apksigner-verification.txt | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
+          test "${#cert_sha}" -eq 64
+          cp "$apk" "renpy-android-runtime-${TAG_NAME}.apk"
+          changelog_version="${TAG_NAME#v}"
+          awk -v tag="$changelog_version" '$0 == "## " tag { found=1; exit } END { exit !found }' CHANGELOG.md
+          {
+            echo '## 改动'
+            awk -v tag="$changelog_version" 'BEGIN { found=0 } $0 == "## " tag { found=1; next } /^## / && found { exit } found { print }' CHANGELOG.md
+            echo
+            echo '## 校验'
+            echo "SHA-256：${apk_sha}"
+            echo "签名证书 SHA-256：${cert_sha}"
+          } > build/signing/release-notes.md
+          echo "apk_sha256=$apk_sha" >> "$GITHUB_OUTPUT"
+          echo "certificate_sha256=$cert_sha" >> "$GITHUB_OUTPUT"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.verify.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          apk="renpy-android-runtime-${TAG_NAME}.apk"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$apk" --clobber
+            gh release edit "$TAG_NAME" --title "$TAG_NAME" --notes-file build/signing/release-notes.md
+          else
+            gh release create "$TAG_NAME" "$apk" --title "$TAG_NAME" --notes-file build/signing/release-notes.md
+          fi

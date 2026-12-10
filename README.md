@@ -106,6 +106,14 @@ RAR_SIGNING_PROPERTIES=/path/to/signing.properties ./gradlew :app:assembleReleas
 
 properties 文件中包含 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。
 
+GitHub Actions 使用仓库 Secrets `KEYSTORE_BASE64` 和 `STORE_PASSWORD` 签名 Release。keystore 需包含唯一一个私钥条目，且私钥密码与 keystore 密码相同；工作流会自动读取该条目的 alias。生成 `KEYSTORE_BASE64`：
+
+```sh
+base64 -w0 release.keystore
+```
+
+将输出保存为仓库 Secret `KEYSTORE_BASE64`，并将 keystore 密码保存为 `STORE_PASSWORD`。向仓库推送 `v*` 标签会构建并发布 APK；也可以在 Actions 页面手动运行工作流并填写标签。Release 说明包含 APK 和签名证书的 SHA-256。
+
 ## 状态
 
 在一台手机（Android 16，骁龙 8s Gen 3，arm64）上用 Ren'Py 8.6 游戏测试过：一款商业规模的游戏（5.6 GB 的 RPA 资源包，含视频和中日文文本），以及 Ren'Py 自带的示例游戏。

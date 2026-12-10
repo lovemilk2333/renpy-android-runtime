@@ -62,7 +62,7 @@ init -1500 python hide:
         # Look the class up here: threads started from Python only see the system
         # class loader, not the app's.
         from jnius import autoclass
-        GameActivity = autoclass("studio.tsatoru.renpy86.GameActivity")
+        GameActivity = autoclass("io.github.lovemilk2333.renpy86.GameActivity")
         threading.Thread(target=poll_commands, args=(GameActivity,), name="rar-commands", daemon=True).start()
 
 

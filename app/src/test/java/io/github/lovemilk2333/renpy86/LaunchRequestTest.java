@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -38,7 +38,6 @@ public class LaunchRequestTest {
         assertEquals("/sdcard/Games/koi", r.folder);
         assertEquals("Koi", r.title);
         assertEquals(Integer.toHexString("/sdcard/Games/koi".hashCode()), r.id);
-        assertEquals("/sdcard/Games/koi/saves", r.saveDir);
         assertEquals(Boolean.TRUE, r.settings.hwVideo);
         assertEquals(Boolean.FALSE, r.settings.autosave);
         assertEquals(Boolean.FALSE, r.settings.phoneSmallVariant);
@@ -112,7 +111,6 @@ public class LaunchRequestTest {
         LaunchRequest back = LaunchRequest.fromJson(r.toJson());
 
         assertEquals(r, back);
-        assertEquals(r.saveDir, back.saveDir);
         assertEquals(r.settings.hwVideo, back.settings.hwVideo);
         assertEquals(r.settings.autosave, back.settings.autosave);
         assertEquals(r.settings.phoneSmallVariant, back.settings.phoneSmallVariant);
@@ -138,11 +136,10 @@ public class LaunchRequestTest {
     }
 
     @Test
-    public void withFolderMovesSaves() throws Exception {
+    public void withFolderPreservesId() throws Exception {
         LaunchRequest r = LaunchRequest.fromExtras("/g/game", null, null);
         LaunchRequest moved = r.withFolder("/g");
 
-        assertEquals("/g/saves", moved.saveDir);
         assertEquals(r.id, moved.id);
     }
 }

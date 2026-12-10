@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import java.io.File;
 import java.io.FileInputStream;

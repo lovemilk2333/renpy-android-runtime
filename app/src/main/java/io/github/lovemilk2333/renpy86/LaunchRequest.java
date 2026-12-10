@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -162,15 +162,12 @@ public final class LaunchRequest {
     public final String title;
     /** Stable identifier, used for the log directory. */
     public final String id;
-    /** {@code <folder>/saves}, the directory the module declares to Tyranor. */
-    public final String saveDir;
     public final Settings settings;
 
     private LaunchRequest(String folder, String title, String id, Settings settings) {
         this.folder = folder;
         this.title = title;
         this.id = id;
-        // this.saveDir = folder + "/saves";
         this.settings = settings;
     }
 

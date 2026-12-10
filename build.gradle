@@ -2,3 +2,23 @@ plugins {
     id "com.android.application" version "8.13.0" apply false
     id "com.android.library" version "8.13.0" apply false
 }
+
+// Keep the documented `./gradlew build release` command working. Android's
+// release variant is exposed as :app:assembleRelease, not a root `release`
+// task.
+tasks.register("release") {
+    group = "build"
+    description = "Assembles the app's release variant."
+    dependsOn(":app:assembleRelease")
+}
+
+// The app's lint configuration excludes dependency checks. Keep the root
+// aggregate build from linting dependency projects independently: RAPT is
+// staged upstream code, and JoiPlay libraries are third-party modules.
+subprojects {
+    tasks.configureEach {
+        if (project.path != ":app" && name.startsWith("lint")) {
+            enabled = false
+        }
+    }
+}

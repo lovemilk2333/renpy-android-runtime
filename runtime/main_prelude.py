@@ -129,7 +129,7 @@ def _rar_start_loading_reporter(environ):
 
         # Looked up here: threads started from Python only see the system class
         # loader, not the app's.
-        activity = autoclass("studio.tsatoru.renpy86.GameActivity")
+        activity = autoclass("io.github.lovemilk2333.renpy86.GameActivity")
     except Exception:
         return False
 

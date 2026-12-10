@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -26,7 +26,7 @@ public class RuntimeEnvironmentTest {
         Map<String, String> env = envFor(null);
 
         assertEquals("/sdcard/koi", env.get("RAR_BASEDIR"));
-        assertEquals("/sdcard/koi/saves", env.get("RAR_SAVEDIR"));
+        assertEquals("", env.get("RAR_SAVEDIR"));
         assertEquals("/data/logs/x", env.get("ANDROID_PUBLIC"));
         assertEquals("/data/files/no-old-public", env.get("ANDROID_OLD_PUBLIC"));
         // Nothing else when no setting was given: Ren'Py and the game decide.

@@ -1,6 +1,6 @@
 // Copyright (C) 2026 t-satoru
 // SPDX-License-Identifier: GPL-3.0-or-later
-package studio.tsatoru.renpy86;
+package io.github.lovemilk2333.renpy86;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  */
 public class GameActivity extends PythonSDLActivity {
 
-    static final String EXTRA_REQUEST = "studio.tsatoru.renpy86.REQUEST";
+    static final String EXTRA_REQUEST = "io.github.lovemilk2333.renpy86.REQUEST";
     private static final String TAG = "RenPyRuntime";
 
     private LaunchRequest request;
@@ -66,7 +66,7 @@ public class GameActivity extends PythonSDLActivity {
             // Before super.onCreate, which starts the SDL thread that reports loading.
             current = this;
             new GameSession(Process.myPid(), request.folder).write(getFilesDir());
-            Log.i(TAG, "Running " + request.folder + ", saves in " + request.saveDir);
+            Log.i(TAG, "Running " + request.folder);
         }
 
         for (Map.Entry<String, String> hint : RuntimeEnvironment.sdlHints().entrySet()) {

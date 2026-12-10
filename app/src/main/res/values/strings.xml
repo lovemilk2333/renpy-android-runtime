@@ -51,5 +51,5 @@
     <string name="update_latest">This is the latest version.</string>
     <string name="update_failed">Could not check for updates.</string>
     <string name="update_view">View</string>
-    <string name="update_close">✕</string>
+    <string name="update_close" translatable="false">✕</string>
 </resources>
