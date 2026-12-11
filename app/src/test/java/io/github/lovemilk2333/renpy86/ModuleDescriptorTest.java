@@ -86,7 +86,7 @@ public class ModuleDescriptorTest {
         // The defaults must change nothing: the game runs as Ren'Py and its own code set it up.
         LaunchRequest r = LaunchRequest.fromExtras("/g", null,
                 new JSONObject().put("version", 1).put("values", defaults).toString());
-        assertEquals(5, RuntimeEnvironment.build(r, new java.io.File("/l"), new java.io.File("/n")).size());
+        assertEquals(4, RuntimeEnvironment.build(r, new java.io.File("/l"), new java.io.File("/n")).size());
         assertNull(r.settings.hwVideo);
         assertNull(r.settings.autosave);
     }

@@ -201,10 +201,10 @@ def make_main_py(sdk):
         "    # Import Ren'Py's platform flags before loading platform-sensitive modules.\n"
         "    import renpy\n"
         "    if os.environ.get(\"RAR_PLATFORM\") == \"linux\":\n"
-        "        renpy.android = False\n"
+        "        # Preserve Android's native startup while exposing Linux compatibility\n"
+        "        # to game scripts that test renpy.linux / the main-module linux flag.\n"
         "        renpy.linux = True\n"
-        "        renpy.mobile = False\n"
-        "        globals()[\"android\"] = False\n\n"
+        "        globals()[\"linux\"] = True\n\n"
     )
 
     if source.count(PRELUDE_ANCHOR) != 1:

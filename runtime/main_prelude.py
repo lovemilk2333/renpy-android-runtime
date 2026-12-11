@@ -22,8 +22,9 @@ def _rar_launch_arguments(environ):
 
     args = [basedir]
 
-    savedir = environ.get("RAR_SAVEDIR") or _rar_find_savedir(
-        basedir, environ.get("RAR_SAVEDIR_SEARCH_DEPTH", "3"))
+    # Java resolves saves/persistent before Python starts. Keep this layer as a
+    # pure argv adapter so discovery has one implementation and is logged by the app.
+    savedir = environ.get("RAR_SAVEDIR")
     if savedir:
         args += ["--savedir", savedir]
 
@@ -31,40 +32,6 @@ def _rar_launch_arguments(environ):
         args.append("--compile")
 
     return args
-
-
-def _rar_find_savedir(basedir, max_depth):
-    """Find the nearest saves/ directory that already contains persistent."""
-    try:
-        max_depth = max(0, min(10, int(max_depth)))
-    except (TypeError, ValueError):
-        max_depth = 3
-    if max_depth == 0:
-        return None
-
-    pending = [(basedir, 0)]
-    while pending:
-        directory, depth = pending.pop(0)
-        candidate = os.path.join(directory, "saves")
-        if (os.path.isdir(candidate)
-                and os.path.isfile(os.path.join(candidate, "persistent"))):
-            return candidate
-
-        if depth >= max_depth:
-            continue
-
-        try:
-            children = sorted(
-                (entry.path for entry in os.scandir(directory)
-                 if entry.is_dir(follow_symlinks=False)),
-                key=str.casefold,
-            )
-        except OSError:
-            continue
-        pending.extend((child, depth + 1) for child in children)
-
-    return None
-
 
 _rar_args = _rar_launch_arguments(os.environ)
 if _rar_args is not None:

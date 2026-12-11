@@ -3,8 +3,16 @@
 package io.github.lovemilk2333.renpy86;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
 
 /**
  * Environment variables handed to Ren'Py before Python starts.
@@ -34,8 +42,10 @@ public final class RuntimeEnvironment {
 
         env.put("RAR_BASEDIR", request.folder);
         LaunchRequest.Settings settings = request.settings;
-        if (settings.savedirSearchDepth != null) {
-            env.put("RAR_SAVEDIR_SEARCH_DEPTH", Integer.toString(settings.savedirSearchDepth));
+        int savedirSearchDepth = settings.savedirSearchDepth == null ? 3 : settings.savedirSearchDepth;
+        File savedir = findSavedir(new File(request.folder), savedirSearchDepth);
+        if (savedir != null) {
+            env.put("RAR_SAVEDIR", savedir.getAbsolutePath());
         }
         if (settings.platform != null) {
             env.put("RAR_PLATFORM", settings.platform);
@@ -63,6 +73,52 @@ public final class RuntimeEnvironment {
         putFlag(env, "RAR_HW_VIDEO", s.hwVideo);
         putFlag(env, "RAR_AUTOSAVE", s.autosave);
         return env;
+    }
+
+    /** Finds the closest existing saves/persistent pair within the configured depth. */
+    static File findSavedir(File baseDir, int maxDepth) {
+        if (baseDir == null || maxDepth <= 0 || !baseDir.isDirectory()) return null;
+
+        Queue<DirectoryDepth> pending = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+        pending.add(new DirectoryDepth(baseDir, 0));
+        while (!pending.isEmpty()) {
+            DirectoryDepth current = pending.remove();
+            String identity;
+            try {
+                identity = current.directory.getCanonicalPath();
+            } catch (IOException e) {
+                identity = current.directory.getAbsolutePath();
+            }
+            if (!visited.add(identity)) continue;
+
+            File candidate = new File(current.directory, "saves");
+            if (candidate.isDirectory() && new File(candidate, "persistent").isFile()) {
+                return candidate;
+            }
+
+            if (current.depth >= maxDepth) continue;
+            File[] children = current.directory.listFiles(File::isDirectory);
+            if (children == null) continue;
+            List<File> ordered = new ArrayList<>();
+            for (File child : children) ordered.add(child);
+            Collections.sort(ordered,
+                    (left, right) -> left.getName().compareToIgnoreCase(right.getName()));
+            for (File child : ordered) {
+                pending.add(new DirectoryDepth(child, current.depth + 1));
+            }
+        }
+        return null;
+    }
+
+    private static final class DirectoryDepth {
+        final File directory;
+        final int depth;
+
+        DirectoryDepth(File directory, int depth) {
+            this.directory = directory;
+            this.depth = depth;
+        }
     }
 
     /**

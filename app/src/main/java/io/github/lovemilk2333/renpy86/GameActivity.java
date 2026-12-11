@@ -129,12 +129,19 @@ public class GameActivity extends PythonSDLActivity {
         }
         reportLoading("python", "", 0, 0);
 
-        File logDir = new File(getExternalFilesDir(null), "logs/" + request.id);
-        //noinspection ResultOfMethodCallIgnored
-        logDir.mkdirs();
+        File logDir = new File(request.folder);
+        Log.i(TAG, "Game logs: " + logDir.getAbsolutePath());
         File noOldPublic = new File(getFilesDir(), "no-old-public");
 
         Map<String, String> env = RuntimeEnvironment.build(request, logDir, noOldPublic);
+        String savedir = env.get("RAR_SAVEDIR");
+        if (savedir != null) {
+            Log.i(TAG, "Savedir selected: " + savedir);
+        } else {
+            Log.i(TAG, "Savedir not found (search depth "
+                    + (request.settings.savedirSearchDepth == null
+                    ? 3 : request.settings.savedirSearchDepth) + ")");
+        }
         for (Map.Entry<String, String> e : env.entrySet()) {
             nativeSetEnv(e.getKey(), e.getValue());
         }

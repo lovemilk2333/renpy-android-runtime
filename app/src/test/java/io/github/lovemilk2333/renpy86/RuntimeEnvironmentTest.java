@@ -4,10 +4,13 @@ package io.github.lovemilk2333.renpy86;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Map;
 
 public class RuntimeEnvironmentTest {
@@ -16,8 +19,12 @@ public class RuntimeEnvironmentTest {
     private static final File NO_OLD = new File("/data/files/no-old-public");
 
     private static Map<String, String> envFor(String values) throws Exception {
+        return envFor("/sdcard/koi", values);
+    }
+
+    private static Map<String, String> envFor(String folder, String values) throws Exception {
         String payload = values == null ? null : "{\"version\":1,\"values\":" + values + "}";
-        LaunchRequest r = LaunchRequest.fromExtras("/sdcard/koi", null, payload);
+        LaunchRequest r = LaunchRequest.fromExtras(folder, null, payload);
         return RuntimeEnvironment.build(r, LOGS, NO_OLD);
     }
 
@@ -28,10 +35,8 @@ public class RuntimeEnvironmentTest {
         assertEquals("/sdcard/koi", env.get("RAR_BASEDIR"));
         assertFalse(env.containsKey("RAR_SAVEDIR"));
         assertFalse(env.containsKey("RAR_PLATFORM"));
-        assertFalse(env.containsKey("RAR_SAVEDIR_SEARCH_DEPTH"));
         assertEquals("/data/logs/x", env.get("ANDROID_PUBLIC"));
         assertEquals("/data/files/no-old-public", env.get("ANDROID_OLD_PUBLIC"));
-        // The prelude defaults to Android platform behavior and a depth of three.
         assertEquals(3, env.size());
     }
 
@@ -81,8 +86,51 @@ public class RuntimeEnvironmentTest {
     public void exportsSaveSearchAndPlatformSettings() throws Exception {
         Map<String, String> env = envFor("{\"savedir_search_depth\":\"5\",\"platform\":\"linux\"}");
 
-        assertEquals("5", env.get("RAR_SAVEDIR_SEARCH_DEPTH"));
         assertEquals("linux", env.get("RAR_PLATFORM"));
         assertFalse(env.containsKey("RAR_SAVEDIR"));
+    }
+
+    @Test
+    public void discoversGameSavesAndPrefersClosestPersistentDirectory() throws Exception {
+        File root = Files.createTempDirectory("rar-savedir").toFile();
+        try {
+            File near = new File(root, "game/saves");
+            File far = new File(root, "game/subfolder/saves");
+            assertTrue(near.mkdirs());
+            assertTrue(far.mkdirs());
+            assertTrue(new File(near, "persistent").createNewFile());
+            assertTrue(new File(far, "persistent").createNewFile());
+
+            Map<String, String> env = envFor(root.getAbsolutePath(), null);
+
+            assertEquals(near.getAbsolutePath(), env.get("RAR_SAVEDIR"));
+        } finally {
+            deleteTree(root);
+        }
+    }
+
+    @Test
+    public void disabledSearchDoesNotSelectGameSaves() throws Exception {
+        File root = Files.createTempDirectory("rar-savedir-disabled").toFile();
+        try {
+            File saves = new File(root, "game/saves");
+            assertTrue(saves.mkdirs());
+            assertTrue(new File(saves, "persistent").createNewFile());
+
+            Map<String, String> env = envFor(root.getAbsolutePath(), "{\"savedir_search_depth\":\"0\"}");
+
+            assertFalse(env.containsKey("RAR_SAVEDIR"));
+        } finally {
+            deleteTree(root);
+        }
+    }
+
+    private static void deleteTree(File file) {
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) deleteTree(child);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
     }
 }

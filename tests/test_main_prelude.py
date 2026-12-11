@@ -33,21 +33,18 @@ class MainPreludeTest(unittest.TestCase):
                               ["/data/files/main.py"])
         self.assertEqual(argv, ["/data/files/main.py", "/sdcard/koi", "--savedir", "/sdcard/koi/saves"])
 
-    def test_discovers_nearest_existing_save_directory_with_persistent(self):
+    def test_savedir_discovery_is_supplied_by_java(self):
         import tempfile
 
         with tempfile.TemporaryDirectory() as root:
-            root = pathlib.Path(root)
-            near = root / "game" / "saves"
-            far = root / "game" / "sub" / "saves"
-            near.mkdir(parents=True)
-            far.mkdir(parents=True)
-            (near / "persistent").touch()
-            (far / "persistent").touch()
+            saves = pathlib.Path(root) / "game" / "saves"
+            saves.mkdir(parents=True)
+            (saves / "persistent").touch()
 
-            argv, _ = run_prelude({"RAR_BASEDIR": str(root), "RAR_SAVEDIR_SEARCH_DEPTH": "3"},
-                                  ["main.py"])
-            self.assertEqual(argv, ["main.py", str(root), "--savedir", str(near)])
+            # Python only adapts the savedir selected and logged by Java; it does
+            # not repeat filesystem discovery on its own.
+            argv, _ = run_prelude({"RAR_BASEDIR": root}, ["main.py"])
+            self.assertEqual(argv, ["main.py", root])
 
     def test_ignores_save_directory_without_persistent(self):
         import tempfile
@@ -55,26 +52,6 @@ class MainPreludeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             (pathlib.Path(root) / "saves").mkdir()
             argv, _ = run_prelude({"RAR_BASEDIR": root}, ["main.py"])
-            self.assertEqual(argv, ["main.py", root])
-
-    def test_savedir_search_depth_bounds_nested_candidates(self):
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as root:
-            nested = pathlib.Path(root) / "one" / "two" / "saves"
-            nested.mkdir(parents=True)
-            (nested / "persistent").touch()
-            argv, _ = run_prelude({"RAR_BASEDIR": root, "RAR_SAVEDIR_SEARCH_DEPTH": "1"}, ["main.py"])
-            self.assertEqual(argv, ["main.py", root])
-
-    def test_zero_savedir_search_depth_disables_detection(self):
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as root:
-            saves = pathlib.Path(root) / "saves"
-            saves.mkdir()
-            (saves / "persistent").touch()
-            argv, _ = run_prelude({"RAR_BASEDIR": root, "RAR_SAVEDIR_SEARCH_DEPTH": "0"}, ["main.py"])
             self.assertEqual(argv, ["main.py", root])
 
     def test_compile_flag(self):

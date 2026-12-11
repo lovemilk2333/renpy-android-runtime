@@ -3,7 +3,9 @@
 ## 8.6.2-r4
 
 - 自动搜索游戏目录下已有的 `saves/persistent`，优先采用离游戏目录最近的匹配项；可在主界面运行时设置中调整搜索层级（默认 3 层，选择“禁用”关闭侦测）。
-- 增加 Ren'Py 平台选项：默认使用 Android 行为，也可切换为 Linux 兼容模式。
+- 增加 Ren'Py 平台选项：Linux 兼容模式让游戏脚本检测到 Linux，同时保留 Android 原生启动流程。
+- 修复 `game/saves/persistent` 自动侦测；Android 启动层会直接传递找到的存档路径。
+- Debug 构建不再追加 `.debug` 应用 ID 后缀，避免 Tyranor Next 无法识别模块。
 - 主界面运行时设置对话框改用 Material 3 样式。
 
 ## 8.6.2-r3
