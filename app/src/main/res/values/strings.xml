@@ -6,6 +6,15 @@
     <string name="info_message">Runtime %1$s\nRen\'Py %2$s\n\nAll files access: %3$s\n\nThis app is a Ren\'Py 8.6 runtime module for Tyranor Next. Enable it in Tyranor Next under Tools > Engine modules, scan your games again, then start them from Tyranor Next.</string>
     <string name="info_access_yes">granted</string>
     <string name="info_access_no">not granted</string>
+    <string name="runtime_settings">Runtime settings</string>
+    <string name="savedir_search_depth">Save directory search depth</string>
+    <string name="depth_level">%1$d levels</string>
+    <string name="depth_disabled">Disabled</string>
+    <string name="renpy_platform">Ren’Py platform</string>
+    <string-array name="runtime_platform_entries">
+        <item>Android (default)</item>
+        <item>Linux compatibility mode</item>
+    </string-array>
 
     <string name="access_title">All files access needed</string>
     <string name="access_message">Ren\'Py games are read from, and save to, the folder they are in. Allow this app to access all files on the next screen.</string>

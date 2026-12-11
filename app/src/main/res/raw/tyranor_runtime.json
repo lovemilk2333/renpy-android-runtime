@@ -57,6 +57,31 @@
       {
         "key": "recompile", "type": "boolean", "title": "启动时重新编译脚本", "default": false,
         "description": "以 --compile 运行，把 .rpy 重新编译成 .rpyc。游戏目录需要可写。"
+      },
+      {
+        "key": "savedir_search_depth", "type": "enum", "title": "存档目录侦测层级", "default": "3",
+        "description": "从游戏目录开始，向下搜索 saves/persistent；选择“禁用”将关闭自动侦测。只会采用已存在 persistent 文件的最近 saves 目录。",
+        "options": [
+          { "value": "0", "title": "禁用" },
+          { "value": "1", "title": "1 层" },
+          { "value": "2", "title": "2 层" },
+          { "value": "3", "title": "3 层（默认）" },
+          { "value": "4", "title": "4 层" },
+          { "value": "5", "title": "5 层" },
+          { "value": "6", "title": "6 层" },
+          { "value": "7", "title": "7 层" },
+          { "value": "8", "title": "8 层" },
+          { "value": "9", "title": "9 层" },
+          { "value": "10", "title": "10 层" }
+        ]
+      },
+      {
+        "key": "platform", "type": "enum", "title": "Ren'Py 平台", "default": "android",
+        "description": "Android 使用默认行为；Linux 让 Ren'Py 按 Linux 平台运行。",
+        "options": [
+          { "value": "android", "title": "Android（默认）" },
+          { "value": "linux", "title": "Linux 兼容模式" }
+        ]
       }
     ]
   },

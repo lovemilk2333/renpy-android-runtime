@@ -23,7 +23,8 @@ public class LaunchRequestTest {
     private static final String FULL_SETTINGS = "{\"version\":1,\"values\":{"
             + "\"hw_video\":\"on\",\"autosave\":\"off\",\"phone_small_variant\":false,"
             + "\"vsync\":true,\"less_memory\":true,\"less_updates\":false,\"recompile\":true,"
-            + "\"virtual_keys\":false,\"gamepad\":false,\"update_check\":false}}";
+            + "\"virtual_keys\":false,\"gamepad\":false,\"update_check\":false,"
+            + "\"savedir_search_depth\":\"5\",\"platform\":\"linux\"}}";
 
     // The declared defaults.
     private static final String DEFAULT_SETTINGS = "{\"version\":1,\"values\":{"
@@ -48,6 +49,8 @@ public class LaunchRequestTest {
         assertEquals(Boolean.FALSE, r.settings.virtualKeys);
         assertEquals(Boolean.FALSE, r.settings.gamepad);
         assertEquals(Boolean.FALSE, r.settings.updateCheck);
+        assertEquals(Integer.valueOf(5), r.settings.savedirSearchDepth);
+        assertEquals("linux", r.settings.platform);
     }
 
     @Test
@@ -118,6 +121,8 @@ public class LaunchRequestTest {
         assertEquals(r.settings.lessMemory, back.settings.lessMemory);
         assertEquals(r.settings.lessUpdates, back.settings.lessUpdates);
         assertEquals(r.settings.recompile, back.settings.recompile);
+        assertEquals(r.settings.savedirSearchDepth, back.settings.savedirSearchDepth);
+        assertEquals(r.settings.platform, back.settings.platform);
 
         LaunchRequest plain = LaunchRequest.fromJson(LaunchRequest.fromExtras("/g", null, DEFAULT_SETTINGS).toJson());
         assertNull(plain.settings.hwVideo);

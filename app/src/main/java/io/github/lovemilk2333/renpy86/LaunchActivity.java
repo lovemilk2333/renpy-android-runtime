@@ -5,7 +5,6 @@ package io.github.lovemilk2333.renpy86;
 import android.Manifest;
 import android.app.Activity;
 import android.app.ActivityManager;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -19,8 +18,16 @@ import android.os.Process;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import androidx.appcompat.app.AlertDialog;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -43,6 +50,9 @@ public class LaunchActivity extends Activity {
     private static final String TAG = "RenPyRuntime";
     private static final int REQUEST_LEGACY_STORAGE = 1;
     private static final long PROCESS_EXIT_TIMEOUT_MS = 3000;
+    private static final String PREF_RUNTIME_OPTIONS = "runtime_options";
+    private static final String PREF_SAVEDIR_DEPTH = "savedir_search_depth";
+    private static final String PREF_PLATFORM = "platform";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LaunchRequest pending;
@@ -102,7 +112,13 @@ public class LaunchActivity extends Activity {
             showError(getString(R.string.error_no_game, pending.folder));
             return;
         }
-        LaunchRequest request = pending.withFolder(base.getAbsolutePath());
+        LaunchRequest folderRequest = pending.withFolder(base.getAbsolutePath());
+        SharedPreferences runtimeOptions = getSharedPreferences(PREF_RUNTIME_OPTIONS, MODE_PRIVATE);
+        int depth = runtimeOptions.getInt(PREF_SAVEDIR_DEPTH, 3);
+        String platform = runtimeOptions.getString(PREF_PLATFORM, "android");
+        final LaunchRequest request = folderRequest.withRuntimeOptions(
+                folderRequest.settings.savedirSearchDepth == null ? depth : null,
+                folderRequest.settings.platform == null ? platform : null);
 
         int running = runningGamePid();
         GameSession session = GameSession.read(getFilesDir());
@@ -215,19 +231,70 @@ public class LaunchActivity extends Activity {
     private void showInfo() {
         String access = getString(hasStorageAccess() ? R.string.info_access_yes : R.string.info_access_no);
         String info = getString(R.string.info_message, versionName(), getString(R.string.renpy_build), access);
-        AlertDialog.Builder b = dialog()
+        MaterialAlertDialogBuilder b = dialog()
                 .setTitle(R.string.app_name)
                 .setMessage(info + "\n\n" + getString(R.string.update_checking))
-                .setPositiveButton(android.R.string.ok, (d, w) -> finish())
+                .setPositiveButton(R.string.runtime_settings, (d, w) -> showRuntimeSettings())
                 // Shown once a newer release is found.
                 .setNegativeButton(R.string.update_view, null)
                 .setOnCancelListener(d -> finish());
         if (!hasStorageAccess()) {
             b.setNeutralButton(R.string.access_grant, (d, w) -> requestStorageAccess());
+        } else {
+            b.setNeutralButton(android.R.string.ok, (d, w) -> finish());
         }
         AlertDialog dialog = b.show();
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setVisibility(View.GONE);
         checkForUpdate(dialog, info);
+    }
+
+    private void showRuntimeSettings() {
+        SharedPreferences prefs = getSharedPreferences(PREF_RUNTIME_OPTIONS, MODE_PRIVATE);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int horizontal = (int) (24 * getResources().getDisplayMetrics().density);
+        int vertical = (int) (8 * getResources().getDisplayMetrics().density);
+        content.setPadding(horizontal, vertical, horizontal, 0);
+
+        TextView depthLabel = new TextView(this);
+        depthLabel.setText(R.string.savedir_search_depth);
+        content.addView(depthLabel);
+        Spinner depthSpinner = new Spinner(this);
+        List<String> depths = new ArrayList<>();
+        depths.add(getString(R.string.depth_disabled));
+        for (int i = 1; i <= 10; i++) depths.add(getString(R.string.depth_level, i));
+        depthSpinner.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, depths));
+        depthSpinner.setSelection(Math.max(0, Math.min(10, prefs.getInt(PREF_SAVEDIR_DEPTH, 3))));
+        content.addView(depthSpinner);
+
+        TextView platformLabel = new TextView(this);
+        platformLabel.setText(R.string.renpy_platform);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        labelParams.topMargin = (int) (12 * getResources().getDisplayMetrics().density);
+        content.addView(platformLabel, labelParams);
+        Spinner platformSpinner = new Spinner(this);
+        platformSpinner.setAdapter(ArrayAdapter.createFromResource(this,
+                R.array.runtime_platform_entries, android.R.layout.simple_spinner_dropdown_item));
+        platformSpinner.setSelection("linux".equals(prefs.getString(PREF_PLATFORM, "android")) ? 1 : 0);
+        content.addView(platformSpinner);
+
+        dialog().setTitle(R.string.runtime_settings)
+                .setView(content)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String platform = platformSpinner.getSelectedItemPosition() == 1 ? "linux" : "android";
+                    prefs.edit()
+                            .putInt(PREF_SAVEDIR_DEPTH, depthSpinner.getSelectedItemPosition())
+                            .putString(PREF_PLATFORM, platform)
+                            .apply();
+                    if (pending == null) showInfo();
+                })
+                .setNegativeButton(android.R.string.cancel, (d, w) -> {
+                    if (pending == null) showInfo();
+                })
+                .setOnCancelListener(d -> { if (pending == null) showInfo(); })
+                .show();
     }
 
     /** Opening the runtime from the home screen always asks GitHub for the latest release. */
@@ -295,7 +362,7 @@ public class LaunchActivity extends Activity {
         }
     }
 
-    private AlertDialog.Builder dialog() {
-        return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+    private MaterialAlertDialogBuilder dialog() {
+        return new MaterialAlertDialogBuilder(this);
     }
 }

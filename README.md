@@ -8,7 +8,7 @@ Ren'Py 官方的 Android 支持（RAPT）会把一个游戏打包成一个 APK�
 
 - Ren'Py **8.6.2.26112614**（SDL3、Python 3.12），使用官方预编译的 `librenpython.so`
 - arm64-v8a，Android 6.0（API 23）及以上
-- 存档位于 `<游戏目录>/saves`，与电脑上的 Ren'Py 相同；已向 Tyranor Next 声明，可由它管理和同步
+- 自动寻找最近的、含 `persistent` 文件的 `saves/` 目录并复用；搜索深度和 Ren'Py 的 Android/Linux 平台标记可在 Tyranor Next 的设置中调整
 - 自己检查更新：从桌面打开本应用时，以及游戏启动后（每天最多一次），向 GitHub 查询本仓库的发布列表，有新版本时提示并可打开发布页。这是本应用唯一的网络请求，不发送设备、游戏或玩家信息；游戏内的检查可以在单游戏设置里关闭
 
 ## 安装与配置
@@ -84,7 +84,7 @@ Ren'Py 8.6 及以后版本的游戏，目录里同时有 `game/` 和 `renpy/asyn
 | JoiPlay 虚拟手柄 | [joiplay/joipad](https://github.com/joiplay/joipad) 及其依赖（MIT），见 [third_party/joiplay](third_party/joiplay) |
 | 模块描述（扫描、设置、存档） | [app/src/main/res/raw/tyranor_runtime.json](app/src/main/res/raw/tyranor_runtime.json) |
 
-`librenpython` 总是运行 `python main.py`，并忽略命令行参数。所以 `GameActivity` 在 `preparePython()` 里通过环境变量传递游戏信息，再由前置代码转换成 Ren'Py 的常规命令行：`main.py <游戏目录> --savedir <存档目录>`。指定了游戏目录后，Ren'Py 会从文件系统读取游戏，而不是从 APK 里读取。
+`librenpython` 总是运行 `python main.py`，并忽略命令行参数。所以 `GameActivity` 在 `preparePython()` 里通过环境变量传递游戏信息。前置代码会从游戏目录向下搜索带有 `persistent` 的 `saves/`；找到时才传 `--savedir`，找不到时保留所选平台的 Ren'Py 默认行为。指定游戏目录后，Ren'Py 会从文件系统读取游戏，而不是从 APK 里读取。
 
 ## 构建
 

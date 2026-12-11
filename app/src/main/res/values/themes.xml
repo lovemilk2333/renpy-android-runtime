@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="LaunchTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:colorAccent">?attr/colorPrimary</item>
+    </style>
     <!--
         GameActivity: the application theme (pre-Holo, as RAPT's activity expects), with
         dialogs in the device's current style. JoiPlay's gamepad builds its settings and

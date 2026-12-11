@@ -36,7 +36,7 @@
             android:name=".LaunchActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            android:theme="@style/LaunchTheme">
             <!-- Tyranor runtime module protocol 1: discovery, scan description, launch. -->
             <intent-filter>
                 <action android:name="com.tyranor.runtime.action.LAUNCH" />

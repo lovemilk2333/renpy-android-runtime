@@ -36,6 +36,8 @@ public final class LaunchRequest {
         static final String KEY_VIRTUAL_KEYS = "virtual_keys";
         static final String KEY_GAMEPAD = "gamepad";
         static final String KEY_UPDATE_CHECK = "update_check";
+        static final String KEY_SAVEDIR_SEARCH_DEPTH = "savedir_search_depth";
+        static final String KEY_PLATFORM = "platform";
 
         public final Boolean hwVideo;
         public final Boolean autosave;
@@ -50,10 +52,15 @@ public final class LaunchRequest {
         public final Boolean gamepad;
         /** Checking GitHub for a newer runtime from games; {@code null} means on. */
         public final Boolean updateCheck;
+        /** Maximum child-directory depth for savedir discovery; 3 by default. */
+        public final Integer savedirSearchDepth;
+        /** Ren'Py platform identity; Android by default, or Linux compatibility mode. */
+        public final String platform;
 
         public Settings(Boolean hwVideo, Boolean autosave, Boolean phoneSmallVariant, Boolean vsync,
                         Boolean lessMemory, Boolean lessUpdates, Boolean recompile,
-                        Boolean virtualKeys, Boolean gamepad, Boolean updateCheck) {
+                        Boolean virtualKeys, Boolean gamepad, Boolean updateCheck,
+                        Integer savedirSearchDepth, String platform) {
             this.hwVideo = hwVideo;
             this.autosave = autosave;
             this.phoneSmallVariant = phoneSmallVariant;
@@ -64,9 +71,12 @@ public final class LaunchRequest {
             this.virtualKeys = virtualKeys;
             this.gamepad = gamepad;
             this.updateCheck = updateCheck;
+            this.savedirSearchDepth = savedirSearchDepth;
+            this.platform = platform;
         }
 
-        static final Settings NONE = new Settings(null, null, null, null, null, null, null, null, null, null);
+        static final Settings NONE = new Settings(null, null, null, null, null, null, null, null, null, null,
+                null, null);
 
         /**
          * Reads the {@code values} object. Unknown keys are ignored, and a known key with a
@@ -86,7 +96,25 @@ public final class LaunchRequest {
                     flag(values, KEY_RECOMPILE),
                     flag(values, KEY_VIRTUAL_KEYS),
                     flag(values, KEY_GAMEPAD),
-                    flag(values, KEY_UPDATE_CHECK));
+                    flag(values, KEY_UPDATE_CHECK),
+                    savedirSearchDepth(values),
+                    platform(values));
+        }
+
+        private static Integer savedirSearchDepth(JSONObject values) {
+            Object value = values.opt(KEY_SAVEDIR_SEARCH_DEPTH);
+            if (!(value instanceof String)) return null;
+            try {
+                int depth = Integer.parseInt((String) value);
+                return depth >= 0 && depth <= 10 ? depth : null;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+
+        private static String platform(JSONObject values) {
+            Object value = values.opt(KEY_PLATFORM);
+            return "android".equals(value) || "linux".equals(value) ? (String) value : null;
         }
 
         /**
@@ -134,6 +162,10 @@ public final class LaunchRequest {
             putFlag(o, KEY_VIRTUAL_KEYS, virtualKeys);
             putFlag(o, KEY_GAMEPAD, gamepad);
             putFlag(o, KEY_UPDATE_CHECK, updateCheck);
+            if (savedirSearchDepth != null) {
+                o.put(KEY_SAVEDIR_SEARCH_DEPTH, Integer.toString(savedirSearchDepth));
+            }
+            if (platform != null) o.put(KEY_PLATFORM, platform);
             return o;
         }
 
@@ -211,6 +243,17 @@ public final class LaunchRequest {
     /** Returns this request with another base directory, keeping everything else. */
     public LaunchRequest withFolder(String newFolder) {
         return new LaunchRequest(newFolder, title, id, settings);
+    }
+
+    /** Returns this request with app-local savedir/platform choices applied when present. */
+    LaunchRequest withRuntimeOptions(Integer savedirSearchDepth, String platform) {
+        Settings s = settings;
+        Settings updated = new Settings(s.hwVideo, s.autosave, s.phoneSmallVariant, s.vsync,
+                s.lessMemory, s.lessUpdates, s.recompile, s.virtualKeys, s.gamepad,
+                s.updateCheck,
+                savedirSearchDepth != null ? savedirSearchDepth : s.savedirSearchDepth,
+                platform != null ? platform : s.platform);
+        return new LaunchRequest(folder, title, id, updated);
     }
 
     /** Serialization between LaunchActivity and GameActivity. */

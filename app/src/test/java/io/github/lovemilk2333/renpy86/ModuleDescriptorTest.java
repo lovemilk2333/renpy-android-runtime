@@ -56,7 +56,21 @@ public class ModuleDescriptorTest {
                 for (int j = 0; j < options.length(); j++) {
                     values.add(options.getJSONObject(j).getString("value"));
                 }
-                assertEquals(new HashSet<>(Arrays.asList("game", "on", "off")), values);
+                switch (item.getString("key")) {
+                    case LaunchRequest.Settings.KEY_HW_VIDEO:
+                    case LaunchRequest.Settings.KEY_AUTOSAVE:
+                        assertEquals(new HashSet<>(Arrays.asList("game", "on", "off")), values);
+                        break;
+                    case LaunchRequest.Settings.KEY_SAVEDIR_SEARCH_DEPTH:
+                        assertEquals(new HashSet<>(Arrays.asList(
+                                "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10")), values);
+                        break;
+                    case LaunchRequest.Settings.KEY_PLATFORM:
+                        assertEquals(new HashSet<>(Arrays.asList("android", "linux")), values);
+                        break;
+                    default:
+                        throw new AssertionError("Unexpected enum setting: " + item.getString("key"));
+                }
             }
         }
         assertEquals(new HashSet<>(Arrays.asList(
@@ -65,12 +79,14 @@ public class ModuleDescriptorTest {
                 LaunchRequest.Settings.KEY_LESS_MEMORY, LaunchRequest.Settings.KEY_LESS_UPDATES,
                 LaunchRequest.Settings.KEY_RECOMPILE, LaunchRequest.Settings.KEY_VIRTUAL_KEYS,
                 LaunchRequest.Settings.KEY_GAMEPAD,
-                LaunchRequest.Settings.KEY_UPDATE_CHECK)), keys);
+                LaunchRequest.Settings.KEY_UPDATE_CHECK,
+                LaunchRequest.Settings.KEY_SAVEDIR_SEARCH_DEPTH,
+                LaunchRequest.Settings.KEY_PLATFORM)), keys);
 
         // The defaults must change nothing: the game runs as Ren'Py and its own code set it up.
         LaunchRequest r = LaunchRequest.fromExtras("/g", null,
                 new JSONObject().put("version", 1).put("values", defaults).toString());
-        assertEquals(4, RuntimeEnvironment.build(r, new java.io.File("/l"), new java.io.File("/n")).size());
+        assertEquals(5, RuntimeEnvironment.build(r, new java.io.File("/l"), new java.io.File("/n")).size());
         assertNull(r.settings.hwVideo);
         assertNull(r.settings.autosave);
     }

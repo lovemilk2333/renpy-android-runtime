@@ -5,6 +5,15 @@
     <string name="info_message">运行时 %1$s\nRen\'Py %2$s\n\n所有文件访问权限：%3$s\n\n本应用是 Tyranor Next 的 Ren\'Py 8.6 运行时模块。请在 Tyranor Next 的「工具 → 引擎模块管理」中启用它，重新扫描游戏后从 Tyranor Next 启动游戏。</string>
     <string name="info_access_yes">已授予</string>
     <string name="info_access_no">未授予</string>
+    <string name="runtime_settings">运行时设置</string>
+    <string name="savedir_search_depth">存档目录侦测层级</string>
+    <string name="depth_level">%1$d 层</string>
+    <string name="depth_disabled">禁用</string>
+    <string name="renpy_platform">Ren’Py 运行平台</string>
+    <string-array name="runtime_platform_entries">
+        <item>Android（默认）</item>
+        <item>Linux 兼容模式</item>
+    </string-array>
 
     <string name="access_title">需要所有文件访问权限</string>
     <string name="access_message">Ren\'Py 游戏从所在文件夹读取数据，存档也保存在那里。请在下一个页面允许本应用访问所有文件。</string>

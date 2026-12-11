@@ -26,11 +26,13 @@ public class RuntimeEnvironmentTest {
         Map<String, String> env = envFor(null);
 
         assertEquals("/sdcard/koi", env.get("RAR_BASEDIR"));
-        assertEquals("", env.get("RAR_SAVEDIR"));
+        assertFalse(env.containsKey("RAR_SAVEDIR"));
+        assertFalse(env.containsKey("RAR_PLATFORM"));
+        assertFalse(env.containsKey("RAR_SAVEDIR_SEARCH_DEPTH"));
         assertEquals("/data/logs/x", env.get("ANDROID_PUBLIC"));
         assertEquals("/data/files/no-old-public", env.get("ANDROID_OLD_PUBLIC"));
-        // Nothing else when no setting was given: Ren'Py and the game decide.
-        assertEquals(4, env.size());
+        // The prelude defaults to Android platform behavior and a depth of three.
+        assertEquals(3, env.size());
     }
 
     @Test
@@ -72,6 +74,15 @@ public class RuntimeEnvironmentTest {
         assertFalse(env.containsKey("RAR_COMPILE"));
         assertFalse(env.containsKey("RAR_HW_VIDEO"));
         assertFalse(env.containsKey("RAR_AUTOSAVE"));
-        assertEquals(4, env.size());
+        assertEquals(3, env.size());
+    }
+
+    @Test
+    public void exportsSaveSearchAndPlatformSettings() throws Exception {
+        Map<String, String> env = envFor("{\"savedir_search_depth\":\"5\",\"platform\":\"linux\"}");
+
+        assertEquals("5", env.get("RAR_SAVEDIR_SEARCH_DEPTH"));
+        assertEquals("linux", env.get("RAR_PLATFORM"));
+        assertFalse(env.containsKey("RAR_SAVEDIR"));
     }
 }

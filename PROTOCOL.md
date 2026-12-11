@@ -45,6 +45,8 @@ Ren'Py 相关的设置项，默认值不改变任何行为：使用默认值时�
 | `less_memory` | 布尔，默认 `false` | 为 `true` 时设置 `RENPY_LESS_MEMORY` |
 | `less_updates` | 布尔，默认 `false` | 为 `true` 时设置 `RENPY_LESS_UPDATES` |
 | `recompile` | 布尔，默认 `false` | 为 `true` 时以 `--compile` 运行 Ren'Py（把 `.rpy` 重新编译为 `.rpyc`） |
+| `savedir_search_depth` | 枚举字符串 `0`–`10`，默认 `3` | 从游戏目录开始，按由近及远的层级搜索 `saves/persistent`；找到后把该 `saves` 目录作为存档目录。`0`（界面显示“禁用”）关闭自动侦测。没有匹配项时不传 `--savedir`，保留当前平台的 Ren'Py 默认行为。 |
+| `platform` | `android` / `linux`，默认 `android` | `android` 保留 Ren'Py Android 行为；`linux` 在启动 Ren'Py 前将其平台标记设为 Linux。 |
 | `virtual_keys` | 布尔，默认 `true` | 为 `false` 时不显示屏幕右侧的 ☰ 虚拟按键面板 |
 | `update_check` | 布尔，默认 `true` | 为 `false` 时游戏中不检查运行时更新（从桌面打开本应用时仍会检查） |
 | `gamepad` | 布尔，默认 `true` | 为 `false` 时不显示 JoiPlay 虚拟手柄。键位保存在 `<游戏目录>/gamepad.json`，与 JoiPlay 通用 |
@@ -52,6 +54,7 @@ Ren'Py 相关的设置项，默认值不改变任何行为：使用默认值时�
 ## 文件
 
 - 存档：`<游戏目录>/saves`。Ren'Py 8.6 修复权限时，可能会在旁边短暂创建 `saves.renpy-repair` 或 `saves.renpy-replaced`。
+- 启动时最多向下搜索 3 层已存在的 `saves/persistent`，最近的匹配目录优先；该层级可在 Tyranor 设置中调整。未找到时 Android 使用 Ren'Py Android 默认位置，选择 Linux 平台时使用 Ren'Py Linux 默认位置（`<游戏目录>/game/saves`）。
 - 日志：`Android/data/<包名>/files/logs/<id>/log.txt` 和 `traceback.txt`，其中 `<id>` 是文件夹路径的 Java `hashCode()` 的十六进制形式。
 - 如果游戏要编译脚本或写缓存，游戏目录需要可写。
 

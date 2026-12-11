@@ -196,11 +196,24 @@ def compile_common(sdk, work):
 def make_main_py(sdk):
     source = (sdk / "renpy.py").read_text(encoding="utf-8")
     prelude = MAIN_PRELUDE.read_text(encoding="utf-8")
+    platform_anchor = "    # Start Ren'Py proper.\n    try:\n        import renpy.bootstrap\n"
+    platform_override = (
+        "    # Import Ren'Py's platform flags before loading platform-sensitive modules.\n"
+        "    import renpy\n"
+        "    if os.environ.get(\"RAR_PLATFORM\") == \"linux\":\n"
+        "        renpy.android = False\n"
+        "        renpy.linux = True\n"
+        "        renpy.mobile = False\n"
+        "        globals()[\"android\"] = False\n\n"
+    )
 
     if source.count(PRELUDE_ANCHOR) != 1:
         sys.exit("renpy.py changed: the prelude anchor is not unique")
+    if source.count(platform_anchor) != 1:
+        sys.exit("renpy.py changed: the platform override anchor is not unique")
 
-    return source.replace(PRELUDE_ANCHOR, PRELUDE_ANCHOR + "\n" + prelude + "\n", 1)
+    source = source.replace(PRELUDE_ANCHOR, PRELUDE_ANCHOR + "\n" + prelude + "\n", 1)
+    return source.replace(platform_anchor, platform_override + platform_anchor, 1)
 
 
 def stage_private(sdk, filt, out_dir, tmp):

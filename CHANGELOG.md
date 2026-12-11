@@ -1,5 +1,11 @@
 # 更新日志
 
+## 8.6.2-r4
+
+- 自动搜索游戏目录下已有的 `saves/persistent`，优先采用离游戏目录最近的匹配项；可在主界面运行时设置中调整搜索层级（默认 3 层，选择“禁用”关闭侦测）。
+- 增加 Ren'Py 平台选项：默认使用 Android 行为，也可切换为 Linux 兼容模式。
+- 主界面运行时设置对话框改用 Material 3 样式。
+
 ## 8.6.2-r3
 
 - 提供 Tyranor Next 兼容包 `com.tyranor.runtime.renpy86` 和当前 GitHub 包名 `com.tyranor.runtime.github.lovemilk2333.renpy86` 两种安装包。
